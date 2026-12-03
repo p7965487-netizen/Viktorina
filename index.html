@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Шыңғыс хан – викторина</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#E4ECEA;--surface:#F6F9F8;--text:#14262C;--muted:#4D6068;--line:#B9C9C6;
+  --accent:#B4781F;--accent-ink:#FFFFFF;--ok:#2F6B3A;--okbg:#DCEFD9;--bad:#A23B2A;--badbg:#F6DDD7;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){color-scheme:dark;
+    --bg:#0F1E23;--surface:#172B31;--text:#E6EEEA;--muted:#9DB1B1;--line:#2E454B;
+    --accent:#D9A24A;--accent-ink:#14262C;--ok:#8FD19A;--okbg:#1E3A27;--bad:#F0A394;--badbg:#42221C;}
+}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#0F1E23;--surface:#172B31;--text:#E6EEEA;--muted:#9DB1B1;--line:#2E454B;
+  --accent:#D9A24A;--accent-ink:#14262C;--ok:#8FD19A;--okbg:#1E3A27;--bad:#F0A394;--badbg:#42221C;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"PT Serif",Georgia,serif;line-height:1.6;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:28px 20px 48px}
+h1{font-size:clamp(2.4rem,9vw,3.8rem);line-height:1.05;margin:0 0 16px;letter-spacing:-.01em}
+h2{font-size:1.35rem;line-height:1.35;margin:0 0 18px}
+p{margin:0 0 16px}
+.lead{color:var(--muted);font-size:1.1rem}
+.hidden{display:none}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;padding:14px 26px;font-weight:700;border-radius:4px;font-size:1.05rem}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:0 0 6px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.95rem;margin-bottom:22px}
+.opts{display:grid;gap:10px;margin-bottom:18px}
+.opt{text-align:left;background:var(--surface);color:var(--text);border:2px solid var(--line);border-radius:4px;padding:14px 16px;font-size:1.05rem}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}
+.opt.bad{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.opt:disabled{cursor:default}
+.note{border-left:4px solid var(--accent);padding:4px 0 4px 14px;margin-bottom:20px;color:var(--text)}
+.score{font-size:clamp(3rem,16vw,5rem);font-weight:700;line-height:1;margin:6px 0 14px;color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.bar>i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <section id="start">
+    <h1>Шыңғыс хан</h1>
+    <p class="lead">Дала билеушісінің өмірі мен жорықтары туралы 8 сұраққа жауап беріп, біліміңізді тексеріңіз.</p>
+    <button class="btn" id="go">Бастау</button>
+  </section>
+
+  <section id="quiz" class="hidden" aria-live="polite">
+    <div class="bar"><i id="fill"></i></div>
+    <div class="meta"><span id="count"></span><span id="pts"></span></div>
+    <h2 id="q"></h2>
+    <div class="opts" id="opts"></div>
+    <div id="fb" class="note hidden"></div>
+    <button class="btn hidden" id="next">Келесі сұрақ</button>
+  </section>
+
+  <section id="end" class="hidden">
+    <h2 id="verdict"></h2>
+    <div class="score" id="final"></div>
+    <p id="msg" class="lead"></p>
+    <button class="btn" id="again">Қайта өту</button>
+  </section>
+</main>
+
+<script>
+var DATA=[
+ {q:"Шыңғыс ханның нағыз есімі кім?",a:"Темүжін",w:["Бату","Төле","Күлтегін"],e:"Шыңғыс хан – ұлы хан атағы. Туған кезде оған Темүжін деген есім берілген."},
+ {q:"Шыңғыс хан шамамен қай жылы дүниеге келген?",a:"1162 жыл",w:["1206 жыл","1227 жыл","1100 жыл"],e:"Туған жылы туралы деректер әртүрлі, ең көп таралған нұсқа – шамамен 1162 жыл."},
+ {q:"1206 жылғы құрылтайда Темүжінге не болды?",a:"Ұлы хан деп жарияланып, Шыңғыс хан атанды",w:["Қытай императоры болды","Қарақорымда тақтан түсті","Хорезм шахымен бітім жасасты"],e:"1206 жылы моңғол тайпаларының құрылтайында ол Ұлы хан болып жарияланды."},
+ {q:"Шыңғыс хан енгізген заңдар жинағы қалай аталады?",a:"Ұлы Яса (Жасақ)",w:["Жеті жарғы","Күлтегін жазбасы","Тәуке хан заңдары"],e:"Ұлы Яса – империяның әскери және әкімшілік тәртібін реттеген заң жинағы."},
+ {q:"Шыңғыс хан жорығының басталуына себеп болған Қазақстан қаласы қайсы?",a:"Отырар",w:["Түркістан","Тараз","Сығанақ"],e:"1218 жылы Отырарда моңғол керуені тоналып, елшілер өлтірілді. Бұл Хорезмге жорыққа сылтау болды."},
+ {q:"Хорезм мемлекетіне қарсы жорық қай жылдары болды?",a:"1219–1221 жылдар",w:["1155–1160 жылдар","1240–1242 жылдар","1206–1208 жылдар"],e:"Жорық 1219 жылы басталып, Орталық Азияның көптеген қалаларын қамтыды."},
+ {q:"Шыңғыс ханның үлкен ұлы кім?",a:"Жошы",w:["Шағатай","Үгедей","Төлі"],e:"Жошыға батыс жерлер тиді. Кейін осы аумақта Жошы ұлысы, яғни Алтын Орда қалыптасты."},
+ {q:"Шыңғыс хан қай жылы қайтыс болды?",a:"1227 жыл",w:["1206 жыл","1219 жыл","1241 жыл"],e:"Ол 1227 жылы Тангут мемлекетіне қарсы жорық кезінде қайтыс болды."}
+];
+var i=0,score=0,locked=false;
+var $=function(id){return document.getElementById(id)};
+function shuffle(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=a[k];a[k]=a[j];a[j]=t}return a}
+function show(id){["start","quiz","end"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)});window.scrollTo(0,0)}
+function render(){
+  var d=DATA[i];locked=false;
+  $("count").textContent="Сұрақ "+(i+1)+" / "+DATA.length;
+  $("pts").textContent="Ұпай: "+score;
+  $("fill").style.width=(i/DATA.length*100)+"%";
+  $("q").textContent=d.q;
+  $("fb").classList.add("hidden");$("next").classList.add("hidden");
+  var box=$("opts");box.innerHTML="";
+  shuffle([d.a].concat(d.w)).forEach(function(t){
+    var b=document.createElement("button");b.className="opt";b.textContent=t;
+    b.onclick=function(){pick(b,t)};box.appendChild(b);
+  });
+}
+function pick(btn,t){
+  if(locked)return;locked=true;
+  var d=DATA[i],good=t===d.a;
+  if(good)score++;
+  Array.prototype.forEach.call($("opts").children,function(b){
+    b.disabled=true;
+    if(b.textContent===d.a)b.classList.add("ok");
+  });
+  if(!good)btn.classList.add("bad");
+  $("pts").textContent="Ұпай: "+score;
+  var fb=$("fb");fb.textContent=(good?"Дұрыс! ":"Қате. ")+d.e;fb.classList.remove("hidden");
+  $("next").textContent=i===DATA.length-1?"Нәтижені көру":"Келесі сұрақ";
+  $("next").classList.remove("hidden");$("next").focus();
+}
+function finish(){
+  $("fill").style.width="100%";
+  $("final").textContent=score+" / "+DATA.length;
+  var v,m;
+  if(score>=7){v="Тамаша нәтиже!";m="Сіз Шыңғыс хан дәуірін өте жақсы білесіз."}
+  else if(score>=5){v="Жақсы нәтиже";m="Негізгі оқиғаларды білесіз. Қателескен сұрақтарды қайталап көріңіз."}
+  else if(score>=3){v="Орташа нәтиже";m="Тақырыпты тереңірек оқып, қайта сынап көріңіз."}
+  else{v="Әлі жаттығу керек";m="Қайта өтіп, жауаптардағы түсіндірмелерді мұқият оқыңыз."}
+  $("verdict").textContent=v;$("msg").textContent=m;show("end");
+}
+$("go").onclick=function(){i=0;score=0;show("quiz");render()};
+$("next").onclick=function(){i++;if(i<DATA.length)render();else finish()};
+$("again").onclick=function(){i=0;score=0;show("quiz");render()};
+</script>
+</body>
+</html>
